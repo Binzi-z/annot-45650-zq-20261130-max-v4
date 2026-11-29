@@ -1,0 +1,56 @@
+{
+  "title": "安全事件摘要的规范顺序与防删减核验",
+  "cases": [
+    {
+      "id": "reference",
+      "input": {
+        "actions": [
+          "prepare",
+          "anchor",
+          "clear"
+        ],
+        "projection": [
+          "prepare",
+          "anchor",
+          "clear"
+        ],
+        "fixed": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "boundary",
+      "input": {
+        "actions": [
+          "prepare",
+          "anchor",
+          "clear"
+        ],
+        "projection": [
+          "clear",
+          "anchor",
+          "prepare"
+        ],
+        "fixed": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    }
+  ],
+  "exercise": "相同动作多重集合不能证明跨过锚点后的次序合法"
+}
