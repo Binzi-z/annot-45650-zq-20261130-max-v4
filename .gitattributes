@@ -1,2 +1,3 @@
 task/PROMPT.txt -text
 * text eol=lf
+bin/receiptverify.exe -text
