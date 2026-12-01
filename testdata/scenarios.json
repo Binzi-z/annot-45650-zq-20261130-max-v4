@@ -1,0 +1,115 @@
+{
+  "title": "四类规定场景：重试、同标签异角色、前缀不完整、有计划的空批次",
+  "cases": [
+    {
+      "id": "two-retries",
+      "events": [
+        {"id": "open",  "action": "open",  "role": "operator", "station": "S1", "batch": "b1"},
+        {"id": "retry1", "action": "retry", "role": "operator", "station": "S1", "batch": "b1"},
+        {"id": "retry2", "action": "retry", "role": "operator", "station": "S1", "batch": "b1"},
+        {"id": "close", "action": "close", "role": "operator", "station": "S1", "batch": "b1"}
+      ],
+      "fixed": [[0, 1], [1, 2], [2, 3]],
+      "policy": {
+        "droppable": ["open"],
+        "batchPlan": {"b1": 4}
+      },
+      "public": ["retry", "retry", "close"]
+    },
+    {
+      "id": "two-retries-missing-one",
+      "events": [
+        {"id": "open",  "action": "open",  "role": "operator", "station": "S1", "batch": "b1"},
+        {"id": "retry1", "action": "retry", "role": "operator", "station": "S1", "batch": "b1"},
+        {"id": "retry2", "action": "retry", "role": "operator", "station": "S1", "batch": "b1"},
+        {"id": "close", "action": "close", "role": "operator", "station": "S1", "batch": "b1"}
+      ],
+      "fixed": [[0, 1], [1, 2], [2, 3]],
+      "policy": {
+        "droppable": ["open"],
+        "batchPlan": {"b1": 4}
+      },
+      "public": ["retry", "open", "close"]
+    },
+    {
+      "id": "same-label-different-role",
+      "events": [
+        {"id": "w1-quarantine", "action": "quarantine", "role": "analyst",   "station": "W1", "batch": "b1"},
+        {"id": "anchor-state",  "action": "anchor",     "role": "supervisor", "station": "W2", "batch": "b1", "anchor": true},
+        {"id": "w2-quarantine", "action": "quarantine", "role": "responder", "station": "W2", "batch": "b2"}
+      ],
+      "fixed": [[0, 1], [1, 2]],
+      "policy": {
+        "droppable": [],
+        "batchPlan": {"b1": 2, "b2": 1}
+      },
+      "public": ["quarantine", "anchor", "quarantine"]
+    },
+    {
+      "id": "same-label-different-role-crossed",
+      "events": [
+        {"id": "w1-quarantine", "action": "quarantine", "role": "analyst",   "station": "W1", "batch": "b1"},
+        {"id": "anchor-state",  "action": "anchor",     "role": "supervisor", "station": "W2", "batch": "b1", "anchor": true},
+        {"id": "w2-quarantine", "action": "quarantine", "role": "responder", "station": "W2", "batch": "b2"}
+      ],
+      "fixed": [[0, 1], [1, 2]],
+      "policy": {
+        "droppable": [],
+        "batchPlan": {"b1": 2, "b2": 1}
+      },
+      "public": ["quarantine", "quarantine", "anchor"]
+    },
+    {
+      "id": "prefix-is-not-proof",
+      "events": [
+        {"id": "p", "action": "prepare", "batch": "b1"},
+        {"id": "a", "action": "anchor", "batch": "b1", "anchor": true},
+        {"id": "c", "action": "clear",   "batch": "b1"}
+      ],
+      "fixed": [[0, 1], [1, 2]],
+      "policy": {"droppable": []},
+      "public": ["prepare", "anchor", "clear", "clear"]
+    },
+    {
+      "id": "planned-empty-batch",
+      "events": [
+        {"id": "p", "action": "prepare", "batch": "b1"},
+        {"id": "a", "action": "anchor", "batch": "b1", "anchor": true},
+        {"id": "c", "action": "clear",   "batch": "b3"}
+      ],
+      "fixed": [[0, 1], [1, 2]],
+      "policy": {
+        "droppable": [],
+        "batchPlan": {"b1": 2, "b2": 0, "b3": 1}
+      },
+      "public": ["prepare", "anchor", "clear"]
+    },
+    {
+      "id": "planned-empty-batch-violated",
+      "events": [
+        {"id": "p", "action": "prepare", "batch": "b1"},
+        {"id": "x", "action": "inject",  "batch": "b2"},
+        {"id": "a", "action": "anchor", "batch": "b1", "anchor": true},
+        {"id": "c", "action": "clear",   "batch": "b3"}
+      ],
+      "fixed": [[0, 2], [2, 3]],
+      "policy": {
+        "droppable": [],
+        "batchPlan": {"b1": 2, "b2": 0, "b3": 1}
+      },
+      "public": ["prepare", "anchor", "clear"]
+    },
+    {
+      "id": "synthetic-compression",
+      "events": [
+        {"id": "s1", "action": "scan", "batch": "b1", "synthetic": true},
+        {"id": "s2", "action": "scan", "batch": "b1", "synthetic": true},
+        {"id": "a",  "action": "anchor", "batch": "b1", "anchor": true},
+        {"id": "s3", "action": "scan", "batch": "b1", "synthetic": true}
+      ],
+      "fixed": [[0, 1], [1, 2], [2, 3]],
+      "policy": {"droppable": []},
+      "public": ["scan", "anchor", "scan"]
+    }
+  ]
+}
